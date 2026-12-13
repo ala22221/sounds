@@ -79,7 +79,7 @@ local function loadFixedSpawner()
 end
 
 -- Available owner/admin chat commands (spawn commands and utility commands).
-print("[Hardcore] Commands: /60, /a-60, /90, /a-90, /200, /a-200, /a200, /dread, /die, /ks, /killyourself, /kp, /killplayers, /troll, /trollface, /sil, /silence, /rebound, /reb, /ripper, /shocker, /cease, /frostbite")
+print("[Hardcore] Entity commands: /a60, /60, /a-60, /a90, /90, /a-90, /a200, /a-200, /200, /trollface, /troll, /ripper, /rebound, /reb, /shocker, /frostbite, /deergod, /deer god, /dg, /cease, /silence, /sil | Other: /dread, /die, /ks, /killyourself, /kp, /killplayers")
 
 -- Fire the game's achievement notification directly; do not mutate ReplicatedStorage.Achievements.
 local function FireHardcoreAchievement()
@@ -295,6 +295,276 @@ str10 = "https://raw.githubusercontent.com/thatstinknoon/ReboundMain/main/Reboun
 instance5 = "ReboundWarning"
 instance4 = instance4(str10, instance5)
 str10 = updt
+str10()
+str10 = Instance
+str10 = str10.new
+instance5 = "Sound"
+str10 = str10(instance5)
+instance5 = fn
+str11 = "https://github.com/XAtomMaster339871/dkrsoilcfrkjghfhgrthngnrtuyghrtuhngur/blob/main/death.mp3?raw=true"
+str12 = "NOOO"
+instance5 = instance5(str11, str12)
+str11 = updt
+str11()
+str11 = GetGitSoundID
+str12 = "https://github.com/Sosnen/Ping-s-Dumbass-projects-/blob/main/Ambience_Infirmary_Entrence.mp3?raw=true"
+str13 = "infermy"
+str11 = str11(str12, str13)
+str12 = updt
+str12()
+str12 = GetGitSoundID
+str13 = "https://github.com/Sosnen/Ping-s-Dumbass-projects-/blob/main/Dark-Depths_Entrencebetter.mp3?raw=true"
+str14 = "dork"
+str12 = str12(str13, str14)
+str13 = updt
+str13()
+str13 = GetGitSoundID
+str14 = "https://github.com/Sosnen/Ping-s-Dumbass-projects-/blob/main/Here%20i%20come%20but%20WHAT%20THE%20FUCK.mp3?raw=true"
+str15 = "NewSeek"
+str13 = str13(str14, str15)
+str14 = updt
+str14()
+str14 = GetGitSoundID
+str15 = "https://github.com/Sosnen/Ping-s-Dumbass-projects-/raw/main/Figure%20Ambience.mp3?raw=true"
+str16 = "NewFigure"
+str14 = str14(str15, str16)
+str15 = updt
+str15()
+str15 = GetGitSoundID
+str16 = "https://github.com/Sosnen/Ping-s-Dumbass-projects-/blob/main/Figure%20End.mp3?raw=true"
+str15 = str15(str16, "NewFigureEnd")
+str16 = updt
+str16()
+str16 = GetGitSoundID
+str17 = "NewFigureStart"
+str16 = str16("https://github.com/Sosnen/Ping-s-Dumbass-projects-/blob/main/Figure%20Start.mp3?raw=true", str17)
+updt()
+str17 = tostring
+tick2 = tick
+tick2 = tick2()
+tick2 = tick2 - now
+str17 = str17(tick2)
+v3.Text = "Done! Took: " .. str17
+-- Report failed Roblox audio assets without interrupting the rest of the script.
+local ContentProvider = game:GetService("ContentProvider")
+local checkedSounds = setmetatable({}, {__mode = "k"})
+local function checkSoundAsset(sound)
+    if not sound:IsA("Sound") or checkedSounds[sound] then
+        return
+    end
+    checkedSounds[sound] = true
+    task.spawn(function()
+        local soundId = sound.SoundId
+        if not soundId or soundId == "" or soundId == "rbxassetid://0" then
+            return
+        end
+        local ok, err = pcall(function()
+            ContentProvider:PreloadAsync({sound}, function(_, status)
+                if status == Enum.AssetFetchStatus.Failure then
+                    reportMissingSound(sound.Name .. " (" .. soundId .. ")", "Roblox failed to load the audio asset")
+                end
+            end)
+        end)
+        if not ok then
+            reportMissingSound(sound.Name .. " (" .. soundId .. ")", err)
+        end
+    end)
+end
+
+for _, descendant in ipairs(game:GetDescendants()) do
+    if descendant:IsA("Sound") then
+        checkSoundAsset(descendant)
+    end
+end
+
+game.DescendantAdded:Connect(function(descendant)
+    if descendant:IsA("Sound") then
+        checkSoundAsset(descendant)
+    end
+end)
+
+local debris = game.Debris
+str17 = debris
+local addItem = debris.AddItem
+tick2 = v3
+player = 3
+addItem(str17, tick2, player)
+-- Removed unused external HWID blacklist and IP/hardware-ID webhook logger.
+str17 = {}
+tick2 = require
+player = game
+player = player.Players
+player = player.LocalPlayer
+player = player.PlayerGui
+player = player.MainUI
+player = player.Initiator
+player = player.Main_Game
+tick2 = tick2(player)
+str17.MainGame = tick2
+tick2 = false
+player = false
+local v13 = nil
+instance6 = game
+local v14 = instance6
+instance6 = instance6.GetService
+instance6 = instance6(v14, "ReplicatedStorage")
+instance6 = instance6.Sounds
+local v15 = instance6
+instance6 = instance6.FindFirstChild
+instance6 = instance6(v15, "LA_The Garden")
+function PreloadSounds(arg, arg2)
+    local soundsFolder = game:GetService("ReplicatedStorage"):FindFirstChild("Sounds")
+    if not soundsFolder then
+        warn("[Hardcore] Cannot preload sound '" .. tostring(arg) .. "': ReplicatedStorage.Sounds is missing")
+        return
+    end
+
+    if not soundsFolder:FindFirstChild("LA_" .. tostring(arg)) then
+        local clone
+        if instance6 and instance6:IsA("Sound") then
+            clone = instance6:Clone()
+        else
+            clone = Instance.new("Sound")
+            reportMissingSound("LA_The Garden", "template sound was not found; created an empty Sound instead")
+        end
+
+        clone.Name = "LA_" .. tostring(arg)
+        clone.SoundId = tostring(arg2 or "")
+        clone.Parent = soundsFolder
+    end
+end
+print("Loade")
+game.Players.LocalPlayer.PlayerGui.MainUI.Initiator.Main_Game.Health.Music.Blue.SoundId = "rbxassetid://10472612727"
+game.Players.LocalPlayer.PlayerGui.MainUI.Initiator.Main_Game.Health.Music.Blue.Pitch = 0.55
+num = 0
+game.Lighting.FogColor = Color3.fromRGB(num, 0, 0)
+game.Lighting.FogStart = 5
+game.Lighting.FogEnd = 800
+game.ReplicatedStorage.Sounds.BulbZap.SoundId = "rbxassetid://5837227586"
+local v16 = workspace.CurrentRooms[game.ReplicatedStorage.GameData.LatestRoom.Value]
+function num(arg)
+    arg.Door.Material = "DiamondPlate"
+    arg.Door.Color = Color3.fromRGB(80, 80, 80)
+    arg.Door.Sign.Material = "Metal"
+    arg.Door.Sign.Color = Color3.fromRGB(111, 111, 111)
+    arg.Sign.Stinker.TextColor3 = Color3.new(0.8, 0.8, 0.8)
+    arg.Sign.Stinker.Highlight.TextColor3 = Color3.new(0.6, 0.6, 0.6)
+end
+changedoormaterial = num
+function num(arg, arg2)
+    PreloadSounds(arg, arg2)
+    gameid = game.PlaceId
+    local Length2 = Length
+    if not Length2 then
+        Length2 = 5
+    end
+    Length = Length2
+    if gameid == 6839171747 then
+        game.Players.LocalPlayer.PlayerGui.MainUI.Initiator.Main_Game.Reminder.Enabled = true
+        local module = require(game.Players.LocalPlayer.PlayerGui.MainUI.Initiator.Main_Game)
+        M = module
+    elseif gameid == 6516141723 then
+        game.Players.LocalPlayer.PlayerGui.MainUI.Initiator.Main_Lobby.Reminder.Enabled = true
+        local module = require(game.Players.LocalPlayer.PlayerGui.MainUI.Initiator.Main_Lobby)
+        M = module
+    end
+    M.titlelocation(arg)
+end
+message2 = num
+function num(arg)
+    str17.MainGame.caption(arg, true, 4)
+end
+function ChangeStyle(arg, arg2)
+    local name
+    if not arg2 then
+        arg2 = "Idk"
+    end
+    wait(0)
+    if arg2 == "Chandelier" then
+        local v, v9, v11, v48, v50, v52, v54, v56
+        v, v9, v11, v48, name, v50, v52, v54, v56 = arg.Assets:GetDescendants()
+        for _, instance in pairs(v, v9, v11, v48, name, v50, v52, v54, v56) do
+            name = instance.Name
+            if name == "Chandelier" then
+                name = instance.Destroy
+                name(instance)
+            end
+        end
+        return
+    end
+    local v8, v10, v47, v49, v51, v53, v55, v57
+    v8, v10, v47, v49, name, v51, v53, v55, v57 = arg.Assets.Light_Fixtures:GetDescendants()
+    for _, instance in pairs(v8, v10, v47, v49, name, v51, v53, v55, v57) do
+        name = instance.Name
+        if name == "LightStand" then
+            name = game
+            name = name.ReplicatedStorage
+            name = name.GameData
+            name = name.LatestRoom
+            name = name.Value
+            if name < 51 then
+                name = str6
+                local v = name
+                name = name.Clone
+                name = name(v)
+                name.Parent = arg.Assets.Light_Fixtures
+                local fixture = name:FindFirstChild("LightFixture")
+                local pointLight = fixture and fixture:FindFirstChild("PointLight")
+                if pointLight then
+                    pointLight.Changed:Connect(function()
+                        local enabled = pointLight.Enabled
+                        local neon = fixture:FindFirstChild("Neon")
+                        local attachment = neon and neon:FindFirstChild("atachm")
+                        local neonEffect = attachment and attachment:FindFirstChild("Ok you cannot tell me this isnt good")
+                        if neonEffect and neonEffect:IsA("ParticleEmitter") then
+                            neonEffect.Enabled = enabled
+                        end
+                        local brightEffect = neon and neon:FindFirstChild("Bright sh idfk")
+                        local brightEmitter = brightEffect and brightEffect:FindFirstChildOfClass("ParticleEmitter")
+                        if brightEmitter then
+                            brightEmitter.Enabled = enabled
+                        end
+                        local dust = fixture:FindFirstChild("Dust")
+                        local dustEmitter = dust and dust:FindFirstChildOfClass("ParticleEmitter")
+                        if dustEmitter then
+                            dustEmitter.Enabled = enabled
+                        end
+                    end)
+                else
+                    warn("[Hardcore] Light fixture clone has no PointLight; skipping its light-effect connection")
+                end
+                name:PivotTo(instance:GetPivot())
+                instance:Destroy()
+            else
+                name = instance.Destroy
+                name(instance)
+            end
+        end
+    end
+end
+-- Eyes decal fix: target the exact fourth child and its Veins.Decal.
+do
+    local replicatedStorage = game:GetService("ReplicatedStorage")
+    local misc = replicatedStorage:FindFirstChild("Misc")
+    local eyes = misc and misc:FindFirstChild("Eyes")
+    local eyeChildren = eyes and eyes:GetChildren()
+    local targetEye = eyeChildren and eyeChildren[4]
+    local veins = targetEye and targetEye:FindFirstChild("Veins")
+    local decal = veins and veins:FindFirstChild("Decal")
+
+    if decal and decal:IsA("Decal") then
+        decal.Texture = "rbxassetid://1882220622"
+    else
+        warn("[Hardcore] Eyes decal fix skipped: ReplicatedStorage.Misc.Eyes:GetChildren()[4].Veins.Decal was not found")
+    end
+end
+ChangeStyle(v16)
+spawn(function()
+    game.ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
+    print("Something much more deeper has begun.")
+end)
+game.ReplicatedStorage.GameData.LatestRoom.Changed:Connect(function(value)
+    local currentRooms = workspace:FindFirs updt
 str10()
 str10 = Instance
 str10 = str10.new
