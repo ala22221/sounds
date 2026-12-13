@@ -3888,18 +3888,18 @@ spawn(function()
     getgenv2 = getgenv
     getgenv2 = getgenv2()
     getgenv2.death = false
-    function getgenv2()
+    function getgenv2(forceNow)
         local num8, instance, track
+        local oneShot = forceNow == true
         while true do
             num8 = 275
-            wait(num8)
+            if not oneShot then
+                wait(num8)
+            end
             local latestRoom = game.ReplicatedStorage.GameData.LatestRoom
-            num8 = latestRoom
-            local getPropertyChangedSignal = latestRoom.GetPropertyChangedSignal
-            instance = "Value"
-            local v8 = getPropertyChangedSignal(num8, instance)
-            num8 = v8
-            v8.Wait(num8)
+            if not oneShot then
+                latestRoom:GetPropertyChangedSignal("Value"):Wait()
+            end
             function DEATHMESSAGE(arg, arg2)
                 spawn(function()
                     for i = 1, 50, 1 do
@@ -4140,6 +4140,9 @@ spawn(function()
             wait(2)
             clone:Destroy()
             game.TweenService:Create(colorCorrectionEffect, TweenInfo.new(7), {TintColor = Color3.new(1, 1, 1)}):Play()
+            if forceNow then
+                break
+            end
         end
     end
     HardcoreSpawnFrostbite = getgenv2
@@ -4744,14 +4747,15 @@ local v40 = coroutine.wrap(function()
                         end
                     end
                 end
-                if not skipped then
+                -- Entity commands are available to the local player without a hard-coded user-ID whitelist.
+                if true then
                     local commandRoutines = {
                         ["/rebound"] = function() SpawnReboundRoutine(true) end,
                         ["/reb"] = function() SpawnReboundRoutine(true) end,
                         ["/ripper"] = function() SpawnRipperRoutine(true) end,
                         ["/shocker"] = function() flag3(true) end,
                         ["/cease"] = function() flag4(true) end,
-                        ["/frostbite"] = HardcoreSpawnFrostbite,
+                        ["/frostbite"] = function() HardcoreSpawnFrostbite(true) end,
                         ["/deergod"] = SpawnDeerGodCommand,
                         ["/deer god"] = SpawnDeerGodCommand,
                         ["/dg"] = SpawnDeerGodCommand,
