@@ -79,7 +79,7 @@ local function loadFixedSpawner()
 end
 
 -- Available owner/admin chat commands (spawn commands and utility commands).
-print("[Hardcore] Entity commands: /a60, /60, /a-60, /a90, /90, /a-90, /a200, /a-200, /200, /trollface, /troll, /ripper, /rebound, /reb, /shocker, /frostbite, /deergod, /deer god, /dg, /cease, /silence, /sil | Other: /dread, /die, /ks, /killyourself, /kp, /killplayers")
+print("[Hardcore] Commands: /60, /a-60, /a60, /90, /a-90, /a90, /200, /a-200, /a200, /troll, /trollface, /dread")
 
 -- Fire the game's achievement notification directly; do not mutate ReplicatedStorage.Achievements.
 local function FireHardcoreAchievement()
@@ -2377,15 +2377,11 @@ end
 num7(str22)
 num7 = false
 str22 = spawn
-function spawn2(forceNow)
+function spawn2()
     local wait2
     while true do
         wait2 = wait
-        if forceNow then
-            wait2 = 0
-        else
-            wait2 = wait2(264)
-        end
+        wait2 = wait2(264)
         if not wait2 then
             break
         end
@@ -2420,13 +2416,11 @@ function spawn2(forceNow)
             instance = instance.GameData
             instance = instance.LatestRoom
             local v48 = instance
-            if not forceNow then
-                instance = instance.GetPropertyChangedSignal
-                instance = instance(v48, "Value")
-                local v49 = instance
-                instance = instance.Wait
-                instance(v49)
-            end
+            instance = instance.GetPropertyChangedSignal
+            instance = instance(v48, "Value")
+            local v49 = instance
+            instance = instance.Wait
+            instance(v49)
             instance = false
             str23 = "ReplicatedStorage"
             local service2 = game:GetService(str23)
@@ -2801,26 +2795,19 @@ function spawn2(forceNow)
             end)
         end
         wait2()
-        if forceNow then
-            return
-        end
     end
 end
 str22(spawn2)
 local SpawnReboundRoutine = spawn2
 str22 = spawn
-function spawn2(forceNow)
+function spawn2()
     local flag5
     flag5 = false
     local fn3 = function()
         local wait2, num8, v8, v9, new, v10
         while true do
             wait2 = wait
-            if forceNow then
-                wait2 = true
-            else
-                wait2 = wait2(179)
-            end
+            wait2 = wait2(179)
             if not wait2 then
                 break
             end
@@ -2831,13 +2818,11 @@ function spawn2(forceNow)
             wait2 = wait2.GameData
             wait2 = wait2.LatestRoom
             local v47 = wait2
-            if not forceNow then
-                wait2 = wait2.GetPropertyChangedSignal
-                wait2 = wait2(v47, "Value")
-                local v48 = wait2
-                wait2 = wait2.Wait
-                wait2(v48)
-            end
+            wait2 = wait2.GetPropertyChangedSignal
+            wait2 = wait2(v47, "Value")
+            local v48 = wait2
+            wait2 = wait2.Wait
+            wait2(v48)
             wait2 = workspace
             local v49 = wait2
             wait2 = wait2.FindFirstChild
@@ -2854,7 +2839,7 @@ function spawn2(forceNow)
                         skipped = true
                     end
                 end
-                if not skipped and not forceNow then
+                if not skipped then
                     return
                 end
             end
@@ -3239,18 +3224,13 @@ str22(spawn2)
 local SpawnRipperRoutine = spawn2
 str22 = false
 spawn2 = spawn
-function flag3(forceNow)
+function flag3()
     local player2, v8, cframe, v9, character2
     while true do
         player2 = 6
         local v11, v48, v49, v50, v51, v53, v54, v55, v56, v67, v68, v69, v70, v71, v72, v73, v74
         v11, player2, v48, v49, v50, v8, v51, v53, v54, cframe, v9, v55, character2, v56, v67, v68, v69, v70, v71, v72, v73, v74 = math.random(player2, 100)
-        local v10
-        if forceNow then
-            v10 = true
-        else
-            v10 = wait(v11, player2, v48, v49, v50, v8, v51, v53, v54, cframe, v9, v55, character2, v56, v67, v68, v69, v70, v71, v72, v73, v74)
-        end
+        local v10 = wait(v11, player2, v48, v49, v50, v8, v51, v53, v54, cframe, v9, v55, character2, v56, v67, v68, v69, v70, v71, v72, v73, v74)
         if not v10 then
             break
         end
@@ -3473,7 +3453,7 @@ flag3 = 10
 flag4 = true
 spawn2[flag3] = flag4
 flag3 = 0
-function flag4(forceNow)
+function flag4()
     local wait2, num8, v, new, num9, num10, cframe, num11
     wait2 = wait
     wait2()
@@ -3888,18 +3868,18 @@ spawn(function()
     getgenv2 = getgenv
     getgenv2 = getgenv2()
     getgenv2.death = false
-    function getgenv2(forceNow)
+    function getgenv2()
         local num8, instance, track
-        local oneShot = forceNow == true
         while true do
             num8 = 275
-            if not oneShot then
-                wait(num8)
-            end
+            wait(num8)
             local latestRoom = game.ReplicatedStorage.GameData.LatestRoom
-            if not oneShot then
-                latestRoom:GetPropertyChangedSignal("Value"):Wait()
-            end
+            num8 = latestRoom
+            local getPropertyChangedSignal = latestRoom.GetPropertyChangedSignal
+            instance = "Value"
+            local v8 = getPropertyChangedSignal(num8, instance)
+            num8 = v8
+            v8.Wait(num8)
             function DEATHMESSAGE(arg, arg2)
                 spawn(function()
                     for i = 1, 50, 1 do
@@ -4140,9 +4120,6 @@ spawn(function()
             wait(2)
             clone:Destroy()
             game.TweenService:Create(colorCorrectionEffect, TweenInfo.new(7), {TintColor = Color3.new(1, 1, 1)}):Play()
-            if forceNow then
-                break
-            end
         end
     end
     HardcoreSpawnFrostbite = getgenv2
@@ -4564,51 +4541,6 @@ function a90()
         track.Volume = 1
     end
 end
--- Manual Deer God spawn command. Uses the same model and core settings as the automatic spawn routine.
-local function SpawnDeerGodCommand()
-    local library = loadFixedSpawner()
-    local entity = library.createEntity({
-        CustomName = "Deer God",
-        Model = "12262883448",
-        Speed = 25,
-        DelayTime = 0,
-        HeightOffset = 0,
-        CanKill = true,
-        BreakLights = true,
-        FlickerLights = {true, 80},
-        Cycles = {Min = 1, Max = 1, WaitTime = 0.1},
-        CamShake = {false, {5, 15, 0.1, 1}, 10},
-        Jumpscare = {
-            true,
-            {
-                Image1 = "rbxassetid://11394027278",
-                Image2 = "rbxassetid://11395249153",
-                Shake = true,
-                Sound1 = {10483790459, {Volume = 0.5}},
-                Sound2 = {10483837590, {Volume = 0.5}},
-                Flashing = {true, Color3.fromRGB(48, 25, 52)},
-                Tease = {Min = 1, Max = 1, false},
-            },
-        },
-        CustomDialog = {
-            "You died to whom you call The Deer God",
-            "Closets Wont work! So try running",
-            "Its form is incomprehensible to a human upclose...",
-            "..-so avoid Eye Contact",
-        },
-    })
-    entity.Debug.OnEntityDespawned = function()
-        local env = getgenv and getgenv() or _G
-        env.Title = "Last Chance To Look Away"
-        env.Description = "Why are you running?"
-        env.Reason = "Survive the rare Entity called Deer God"
-        env.BadgeId = 2129311966
-        env.Category = 10
-        FireHardcoreAchievement()
-    end
-    library.runEntity(entity)
-end
-
 local v40 = coroutine.wrap(function()
     local v8, str23
     local v10 = game
@@ -4747,65 +4679,15 @@ local v40 = coroutine.wrap(function()
                         end
                     end
                 end
-                -- Entity commands are available to the local player without a hard-coded user-ID whitelist.
-                if true then
-                    local commandRoutines = {
-                        ["/rebound"] = function() SpawnReboundRoutine(true) end,
-                        ["/reb"] = function() SpawnReboundRoutine(true) end,
-                        ["/ripper"] = function() SpawnRipperRoutine(true) end,
-                        ["/shocker"] = function() flag3(true) end,
-                        ["/cease"] = function() flag4(true) end,
-                        ["/frostbite"] = function() HardcoreSpawnFrostbite(true) end,
-                        ["/deergod"] = SpawnDeerGodCommand,
-                        ["/deer god"] = SpawnDeerGodCommand,
-                        ["/dg"] = SpawnDeerGodCommand,
-                    }
-                    local routine = commandRoutines[msg]
-                    if routine then
-                        task.spawn(function()
-                            local ok, err = pcall(routine)
-                            if not ok then
-                                warn("[Hardcore] Command " .. msg .. " failed: " .. tostring(err))
-                            end
-                        end)
-                    end
-                    if msg == "/die" then
-                        local v = coroutine.wrap(function()
-                            local sound = Instance.new("Sound")
-                            sound.Parent = workspace
-                            sound.SoundId = "rbxassetid://8509804480"
-                            sound.PlayOnRemove = true
-                            sound.Volume = 10
-                            sound:Remove()
-                        end)
-                        v()
-                    end
+                if not skipped then
                     local msg2 = msg
                     do
                         if msg2 == "/60" or msg == "/a-60" or msg == "/a60" then
                             coroutine.wrap(num6)()
                         end
                     end
-                    local msg3 = msg
-                    do
-                        if msg3 == "/killyourself" or msg == "/ks" then
-                            coroutine.wrap(function()
-                                player2.Character.Humanoid.Health = 0
-                            end)()
-                        end
-                    end
                     if msg == "/dread" then
                         coroutine.wrap(dread)()
-                    end
-                    local msg4 = msg
-                    do
-                        if msg4 == "/killplayers" or msg == "/kp" then
-                            local v = coroutine.wrap(function()
-                                DEATHMESSAGE({"You died to " .. player2.DisplayName}, player2.DisplayName)
-                                game.Players.LocalPlayer.Character.Humanoid.Health = 0
-                            end)
-                            v()
-                        end
                     end
                     local msg5 = msg
                     do
@@ -4940,96 +4822,6 @@ local v40 = coroutine.wrap(function()
                             end)
                             v()
                         end
-                    end
-                    if msg ~= "/silence" then
-                        if msg ~= "/sil" then
-                            skipped = true
-                        end
-                    end
-                    if not skipped then
-                        local v9 = coroutine.wrap(function()
-                            local library = loadFixedSpawner()
-                            local createEntity = library.createEntity
-                            local tbl = {
-                                Model = "11535812658",
-                                Speed = 40,
-                                DelayTime = 0,
-                                HeightOffset = 0,
-                                CanKill = true,
-                                BreakLights = true,
-                            }
-                            str24 = {}
-                            str24[1] = false
-                            str24[2] = 80
-                            tbl.FlickerLights = str24
-                            str24 = {}
-                            str24.Min = 1
-                            str24.Max = 1
-                            str24.WaitTime = 0.1
-                            tbl.Cycles = str24
-                            str24 = {}
-                            local tbl2 = {5, 15, 0.1, 1}
-                            str24[1] = true
-                            str24[2] = tbl2
-                            str24[3] = 10
-                            tbl.CamShake = str24
-                            str24 = {}
-                            local tbl3 = {
-                                Image1 = "rbxassetid://11394027278",
-                                Image2 = "rbxassetid://11395249153",
-                                Shake = true,
-                                Sound1 = {10483790459, {Volume = 0.5}},
-                                Sound2 = {10483837590, {Volume = 0.5}},
-                                Flashing = {true, Color3.fromRGB(48, 25, 52)},
-                                Tease = {Min = 1, Max = 1, false},
-                            }
-                            str24[1] = true
-                            str24[2] = tbl3
-                            tbl.Jumpscare = str24
-                            str24 = {}
-                            str24[1] = "You died to who you call Silence"
-                            str24[2] = "Stay as silent as possible when you suspect its coming, so you know when to hide!"
-                            str24[3] = "Its slow, but hard to hear"
-                            str24[4] = "so hide!"
-                            tbl.CustomDialog = str24
-                            local v50 = createEntity(tbl)
-                            str24 = game
-                            str24 = str24.ReplicatedStorage
-                            str24 = str24.CameraShaker
-                            local module = require(str24)
-                            str24 = workspace
-                            str24 = str24.CurrentCamera
-                            local v53 = module.new(Enum.RenderPriority.Camera.Value, function(arg2)
-                local camera = workspace.CurrentCamera
-                if camera and camera.Parent and typeof(arg2) == "CFrame" then
-                    pcall(function() camera.CFrame = camera.CFrame * arg2 end)
-                end
-            end)
-                            v50.Debug.OnEntitySpawned = function(arg2) end
-                            v50.Debug.OnEntityDespawned = function(arg2)
-                                if getgenv().death == false then
-                                    local env = getgenv()
-                                    env.Title = "Eyes Closed Ears open"
-                                    local env2 = getgenv()
-                                    env2.Description = "Stay silent or I wont be heard"
-                                    local env3 = getgenv()
-                                    env3.Reason = "Encounter Silence"
-                                    local env4 = getgenv()
-                                    env4.BadgeId = 2129524598
-                                    local env5 = getgenv()
-                                    env5.Category = 10
-                    FireHardcoreAchievement()
-                                end
-                            end
-                            v50.Debug.OnEntityStartMoving = function(arg2) end
-                            v50.Debug.OnEntityFinishedRebound = function(arg2) end
-                            v50.Debug.OnDeath = function()
-                                local env = getgenv()
-                                env.death = true
-                            end
-                            library.runEntity(v50)
-                        end)
-                        v9()
                     end
                 end
             end
