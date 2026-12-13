@@ -1586,6 +1586,40 @@ function num7()
     getgenv2()
 end
 num6(num7)
+
+-- A-60's model name is not guaranteed to be "A-60" when created by the
+-- Fixed Spawner. Locate its actual model by the RushNew rig used by A-60.
+local function findA60Model()
+    local direct = workspace:FindFirstChild("A-60")
+    if direct and direct:FindFirstChild("RushNew", true) then
+        return direct
+    end
+    for _, descendant in ipairs(workspace:GetDescendants()) do
+        if descendant.Name == "RushNew" then
+            local parent = descendant.Parent
+            while parent and parent ~= workspace do
+                if parent:IsA("Model") and descendant:IsDescendantOf(parent) then
+                    if descendant:FindFirstChild("Main", true) or descendant:FindFirstChild("Static", true) then
+                        return parent
+                    end
+                end
+                parent = parent.Parent
+            end
+        end
+    end
+    return nil
+end
+
+local function waitForA60Model(timeout)
+    local deadline = os.clock() + (timeout or 12)
+    repeat
+        local found = findA60Model()
+        if found then return found end
+        task.wait(0.1)
+    until os.clock() >= deadline
+    return nil
+end
+
 function num6()
     task.spawn(function()
         local library = loadFixedSpawner()
@@ -1679,7 +1713,11 @@ function num6()
                     local child = character2:FindFirstChild(name)
                     local instance = workspace
                     name = instance
-                    local firstChild = instance.FindFirstChild(name, "A-60")
+                    local firstChild = waitForA60Model(12)
+                    if not firstChild then
+                        warn("[Hardcore] A-60 scare rig could not locate the spawned RushNew model.")
+                        return
+                    end
                     name = workspace
                     name = name.CurrentCamera
                     local module = require(game.ReplicatedStorage.CameraShaker)
@@ -1781,7 +1819,10 @@ function num6()
                         TintColor = Color3.fromRGB(255, 255, 255),
                     })
                     tween3:Play()
-                    character2:FindFirstChildWhichIsA("Humanoid"):TakeDamage(100)
+                    local targetHumanoid = character2 and character2:FindFirstChildWhichIsA("Humanoid")
+                    if targetHumanoid and targetHumanoid.Health > 0 then
+                        targetHumanoid:TakeDamage(100)
+                    end
                     DEATHMESSAGE({
                         "You died to an enitity designated as A-60",
                         "It can Apear at any moment, a loud scream will anounce its presence",
@@ -1801,12 +1842,12 @@ function num6()
                 end)
                 v56()
             end
-            local a60Model = workspace:FindFirstChild("A-60")
+            local a60Model = waitForA60Model(12)
             if not a60Model then
-                warn("[Hardcore] A-60 spawned, but workspace.A-60 was not found yet; skipping its jumpscare setup.")
+                warn("[Hardcore] A-60 spawned, but its RushNew rig could not be located; custom damage/jumpscare setup was skipped.")
                 return
             end
-            cframe = a60Model:FindFirstChild("RushNew")
+            cframe = a60Model:FindFirstChild("RushNew", true)
             if not cframe then
                 warn("[Hardcore] A-60 model is missing RushNew; skipping its jumpscare setup.")
                 return
@@ -1819,7 +1860,10 @@ function num6()
                 if v == true then
                     return
                 end
-                local v10, v11 = workspace:FindPartOnRay(Ray.new(cframe.Position, (character2.HumanoidRootPart.Position - cframe.Position).unit * arg), cframe)
+                local root = character2 and character2:FindFirstChild("HumanoidRootPart")
+                local humanoid = character2 and character2:FindFirstChildWhichIsA("Humanoid")
+                if not root or not humanoid or humanoid.Health <= 0 then return false end
+                local v10, v11 = workspace:FindPartOnRay(Ray.new(cframe.Position, (root.Position - cframe.Position).Unit * arg), cframe)
                 do
                     local skipped = false
                     if v10 then
@@ -1866,9 +1910,17 @@ function num6()
                 end
             end)
             spawn(function()
-                local rushNew = workspace:FindFirstChild("A-60"):FindFirstChild("RushNew")
-                rushNew.Static:Play()
-                rushNew.Static.Pitch = 1.6
+                local model = waitForA60Model(12)
+                local rushNew = model and model:FindFirstChild("RushNew", true)
+                if not rushNew then
+                    warn("[Hardcore] A-60 ambience loop could not locate RushNew.")
+                    return
+                end
+                local staticSound = rushNew:FindFirstChild("Static", true)
+                if staticSound and staticSound:IsA("Sound") then
+                    staticSound:Play()
+                    staticSound.Pitch = 1.6
+                end
                 while true do
                     if not game["Run Service"].Heartbeat:Wait() then
                         break
@@ -2183,7 +2235,10 @@ function str22()
                             TintColor = Color3.fromRGB(255, 255, 255),
                         })
                         tween3:Play()
-                        character2:FindFirstChildWhichIsA("Humanoid"):TakeDamage(100)
+                        local targetHumanoid = character2 and character2:FindFirstChildWhichIsA("Humanoid")
+                        if targetHumanoid and targetHumanoid.Health > 0 then
+                            targetHumanoid:TakeDamage(100)
+                        end
                         DEATHMESSAGE({
                             "You died to an enitity designated as A-60",
                             "It can Apear at any moment, a loud scream will anounce its presence",
@@ -2203,12 +2258,12 @@ function str22()
                     end)
                     v55()
                 end
-                local a60Model = workspace:FindFirstChild("A-60")
+                local a60Model = waitForA60Model(12)
                 if not a60Model then
-                    warn("[Hardcore] A-60 spawned, but workspace.A-60 was not found yet; skipping its jumpscare setup.")
+                    warn("[Hardcore] A-60 spawned, but its RushNew rig could not be located; custom damage/jumpscare setup was skipped.")
                     return
                 end
-                cframe = a60Model:FindFirstChild("RushNew")
+                cframe = a60Model:FindFirstChild("RushNew", true)
                 if not cframe then
                     warn("[Hardcore] A-60 model is missing RushNew; skipping its jumpscare setup.")
                     return
@@ -2221,7 +2276,10 @@ function str22()
                     if v == true then
                         return
                     end
-                    local v9, v10 = workspace:FindPartOnRay(Ray.new(cframe.Position, (character2.HumanoidRootPart.Position - cframe.Position).unit * arg), cframe)
+                    local root = character2 and character2:FindFirstChild("HumanoidRootPart")
+                    local humanoid = character2 and character2:FindFirstChildWhichIsA("Humanoid")
+                    if not root or not humanoid or humanoid.Health <= 0 then return false end
+                    local v9, v10 = workspace:FindPartOnRay(Ray.new(cframe.Position, (root.Position - cframe.Position).Unit * arg), cframe)
                     do
                         local skipped = false
                         if v9 then
@@ -2268,9 +2326,17 @@ function str22()
                     end
                 end)
                 spawn(function()
-                    local rushNew = workspace:FindFirstChild("A-60"):FindFirstChild("RushNew")
-                    rushNew.Static:Play()
-                    rushNew.Static.Pitch = 1.6
+                    local model = waitForA60Model(12)
+                    local rushNew = model and model:FindFirstChild("RushNew", true)
+                    if not rushNew then
+                        warn("[Hardcore] A-60 ambience loop could not locate RushNew.")
+                        return
+                    end
+                    local staticSound = rushNew:FindFirstChild("Static", true)
+                    if staticSound and staticSound:IsA("Sound") then
+                        staticSound:Play()
+                        staticSound.Pitch = 1.6
+                    end
                     while true do
                         if not game["Run Service"].Heartbeat:Wait() then
                             break
