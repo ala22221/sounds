@@ -4347,7 +4347,7 @@ function dread()
                     lookStarted = os.clock()
                 end
 
-                if os.clock() - lookStarted >= 1 then
+                if os.clock() - lookStarted >= 1.5 then
                     killed = true
                     ambience.Enabled = false
 
