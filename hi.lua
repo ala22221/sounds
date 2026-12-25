@@ -301,7 +301,7 @@ str10 = str10.new
 instance5 = "Sound"
 str10 = str10(instance5)
 instance5 = fn
-str11 = "https://github.com/DripCapybara/Doors-Modes/blob/main/HardcoreMode/game%20crash%20sound.mp3?raw=true"
+str11 = "https://github.com/XAtomMaster339871/dkrsoilcfrkjghfhgrthngnrtuyghrtuhngur/blob/main/death.mp3?raw=true"
 str12 = "NOOO"
 instance5 = instance5(str11, str12)
 str11 = updt
@@ -3088,7 +3088,7 @@ function spawn2()
                                         ripe:Destroy()
                                         cframe2 = workspace
                                         local sound = Instance.new("Sound", cframe2)
-                                        sound.SoundId = "rbxassetid://372770465"
+                                        sound.SoundId = "https://github.com/DripCapybara/Doors-Modes/blob/main/HardcoreMode/game%20crash%20sound.mp3?raw=true"
                                         sound.Volume = 10
                                         sound.Pitch = 0.7
                                         local instance10 = str10
@@ -4191,9 +4191,7 @@ spawn(function()
     HardcoreSpawnFrostbite = getgenv2
     getgenv2()
         end)
-function dread()
-    local v, v8, new, instance, cframe
-
+    function dread()
     local Players = game:GetService("Players")
     local ReplicatedStorage = game:GetService("ReplicatedStorage")
     local TweenService = game:GetService("TweenService")
@@ -4208,63 +4206,85 @@ function dread()
         ambience.Parent = Lighting
     end
 
-    -- FIXED: Check whether the camera is actually looking at Dread.
-    local function isLookingAtDread(dreadPart)
+    -- Check whether the camera is genuinely looking at Dread.
+    -- Tests multiple points across the entire model.
+    local function isLookingAtDread(dreadModel)
         local camera = workspace.CurrentCamera
         local character = LocalPlayer.Character
 
-        if not camera or not character or not dreadPart then
+        if not camera or not character or not dreadModel or not dreadModel.Parent then
             return false
         end
 
-        if not dreadPart.Parent then
-            return false
-        end
-
-        local direction = dreadPart.Position - camera.CFrame.Position
-        local distance = direction.Magnitude
-
-        if distance <= 0 then
-            return false
-        end
-
-        -- Must be in front of the camera.
-        local dot = camera.CFrame.LookVector:Dot(direction.Unit)
-
-        if dot < math.cos(math.rad(12)) then
-            return false
-        end
-
-        -- Must be on screen.
-        local screenPosition, onScreen =
-            camera:WorldToViewportPoint(dreadPart.Position)
-
-        if not onScreen or screenPosition.Z <= 0 then
-            return false
-        end
-
-        -- Check for walls blocking the view.
         local params = RaycastParams.new()
         params.FilterType = Enum.RaycastFilterType.Exclude
         params.FilterDescendantsInstances = {character}
 
-        local result = workspace:Raycast(
-            camera.CFrame.Position,
-            direction,
-            params
-        )
+        local parts = {}
 
-        if not result then
-            return false
+        for _, obj in ipairs(dreadModel:GetDescendants()) do
+            if obj:IsA("BasePart")
+                and obj.Transparency < 1
+                and obj.Name ~= "HumanoidRootPart" then
+                table.insert(parts, obj)
+            end
         end
 
-        local dreadModel = dreadPart:FindFirstAncestorOfClass("Model")
+        -- Prioritize RushNew, but don't rely on it alone.
+        table.sort(parts, function(a, b)
+            return a.Name == "RushNew" and b.Name ~= "RushNew"
+        end)
 
-        if not dreadModel then
-            return false
+        local cameraPosition = camera.CFrame.Position
+        local lookVector = camera.CFrame.LookVector
+
+        for _, part in ipairs(parts) do
+            if part.Parent then
+                local half = part.Size / 2
+
+                local samplePoints = {
+                    Vector3.zero,
+                    Vector3.new(half.X, half.Y, half.Z),
+                    Vector3.new(-half.X, half.Y, half.Z),
+                    Vector3.new(half.X, -half.Y, half.Z),
+                    Vector3.new(-half.X, -half.Y, half.Z),
+                    Vector3.new(half.X, half.Y, -half.Z),
+                    Vector3.new(-half.X, half.Y, -half.Z),
+                    Vector3.new(half.X, -half.Y, -half.Z),
+                    Vector3.new(-half.X, -half.Y, -half.Z)
+                }
+
+                for _, offset in ipairs(samplePoints) do
+                    local targetPosition = part.CFrame:PointToWorldSpace(offset)
+                    local direction = targetPosition - cameraPosition
+
+                    if direction.Magnitude > 0 then
+                        local dot = lookVector:Dot(direction.Unit)
+
+                        -- Wider angle than the old 12-degree check.
+                        if dot >= 0.72 then
+                            local screenPosition, onScreen =
+                                camera:WorldToViewportPoint(targetPosition)
+
+                            if onScreen and screenPosition.Z > 0 then
+                                local result = workspace:Raycast(
+                                    cameraPosition,
+                                    direction,
+                                    params
+                                )
+
+                                if result
+                                    and result.Instance:IsDescendantOf(dreadModel) then
+                                    return true
+                                end
+                            end
+                        end
+                    end
+                end
+            end
         end
 
-        return result.Instance:IsDescendantOf(dreadModel)
+        return false
     end
 
     -- Camera shaker.
@@ -4351,19 +4371,18 @@ function dread()
     ):Play()
 
     local killed = false
+    local lookDuration = 0
 
-    -- Detection loop.
+    -- Fixed detection loop: must continuously look at Dread.
     task.spawn(function()
         while dreadModel.Parent and not killed do
-            if isLookingAtDread(rush) then
-                task.wait(1.5)
+            if isLookingAtDread(dreadModel) then
+                lookDuration = lookDuration + 0.1
+            else
+                lookDuration = 0
+            end
 
-                -- Check again before killing.
-                if not isLookingAtDread(rush) then
-                    task.wait(0.5)
-                    continue
-                end
-
+            if lookDuration >= 1.5 then
                 killed = true
                 ambience.Enabled = false
 
@@ -4374,44 +4393,46 @@ function dread()
                 mainGame.stopcam = true
 
                 local camera = workspace.CurrentCamera
-                local oldCFrame = camera.CFrame
 
-                camera.CameraType = Enum.CameraType.Scriptable
+                if camera then
+                    local oldCFrame = camera.CFrame
+                    camera.CameraType = Enum.CameraType.Scriptable
 
-                local cameraTween = TweenService:Create(
-                    camera,
-                    TweenInfo.new(
-                        0.2,
-                        Enum.EasingStyle.Sine,
-                        Enum.EasingDirection.In
-                    ),
-                    {
-                        CFrame = CFrame.lookAt(
-                            oldCFrame.Position,
-                            rush.Position
-                        )
-                    }
-                )
+                    local cameraTween = TweenService:Create(
+                        camera,
+                        TweenInfo.new(
+                            0.2,
+                            Enum.EasingStyle.Sine,
+                            Enum.EasingDirection.In
+                        ),
+                        {
+                            CFrame = CFrame.lookAt(
+                                oldCFrame.Position,
+                                rush.Position
+                            )
+                        }
+                    )
 
-                cameraTween:Play()
-                task.wait(0.15)
+                    cameraTween:Play()
+                    task.wait(0.15)
 
-                -- Original Dread kill sound.
-                local clone = instance5 and instance5:Clone()
+                    -- Original Dread kill sound.
+                    local clone = instance5 and instance5:Clone()
 
-                if clone and clone.SoundId ~= "" then
-                    clone.Name = "RIPOFFYOURSKIN"
-                    clone.Parent = game:GetService("SoundService")
-                    clone:Play()
+                    if clone and clone.SoundId ~= "" then
+                        clone.Name = "RIPOFFYOURSKIN"
+                        clone.Parent = game:GetService("SoundService")
+                        clone:Play()
 
-                    clone.Ended:Connect(function()
-                        clone:Destroy()
-                    end)
-                else
-                    warn("[Hardcore] Dread kill sound unavailable")
+                        clone.Ended:Connect(function()
+                            clone:Destroy()
+                        end)
+                    else
+                        warn("[Hardcore] Dread kill sound unavailable")
+                    end
+
+                    cameraTween:Pause()
                 end
-
-                cameraTween:Pause()
 
                 for _, descendant in ipairs(workspace:GetDescendants()) do
                     if descendant:IsA("ParticleEmitter") then
@@ -4464,7 +4485,7 @@ function dread()
                 break
             end
 
-            task.wait(0.5)
+            task.wait(0.1)
         end
     end)
 
@@ -4481,7 +4502,7 @@ function dread()
 
         ambience.Enabled = false
     end)
-    end
+end
 function a90()
     local v, jumpscare, require2, initiator, flag5, cam, num8, track
     v = game
