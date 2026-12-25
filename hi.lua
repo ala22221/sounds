@@ -4190,179 +4190,298 @@ spawn(function()
     end
     HardcoreSpawnFrostbite = getgenv2
     getgenv2()
-end)
+        end)
 function dread()
     local v, v8, new, instance, cframe
-    v = game
-    v = v.Lighting
-    local v9 = v
-    v = v.FindFirstChild
-    v = v(v9, "Ambience_Dread")
-    if not v then
-        v = Instance
-        v = v.new
-        v = v("ColorCorrectionEffect", game.Lighting)
-        v.Name = "Ambience_Dread"
+
+    local Players = game:GetService("Players")
+    local ReplicatedStorage = game:GetService("ReplicatedStorage")
+    local TweenService = game:GetService("TweenService")
+    local Lighting = game:GetService("Lighting")
+    local LocalPlayer = Players.LocalPlayer
+
+    local ambience = Lighting:FindFirstChild("Ambience_Dread")
+
+    if not ambience then
+        ambience = Instance.new("ColorCorrectionEffect")
+        ambience.Name = "Ambience_Dread"
+        ambience.Parent = Lighting
     end
-    function v(cframe2)
-        local position = cframe2.Position
-        local pos, v51 = workspace.CurrentCamera:WorldToViewportPoint(position)
-        local v52 = v51 or position
-        if v51 then
-            v52 = 0 < pos.Z
-        end
-        local v53 = RaycastParams.new()
-        v53.FilterType = Enum.RaycastFilterType.Blacklist
-        v53.FilterDescendantsInstances = {cframe2}
-        local v54 = workspace
-        local v56 = v54
-        local v55 = v54.Raycast(v56, cframe2.Position, game.Players.LocalPlayer.Character.UpperTorso.Position - cframe2.Position, v53)
-        local v57 = v52 or v56
-        if v52 then
-            local instance8 = v55 or v57
-            if v55 then
-                instance8 = v55.Instance
-            end
-            local parent = instance8.Parent
-            v57 = parent == game.Players.LocalPlayer.Character and parent
-        end
-        return v57
-    end
-    local num8 = 0
-    v8 = game
-    v8 = v8.ReplicatedStorage
-    v8 = v8.CameraShaker
-    local module = require(v8)
-    v8 = workspace
-    v8 = v8.CurrentCamera
-    new = module.new
-    instance = Enum
-    instance = instance.RenderPriority
-    instance = instance.Camera
-    instance = instance.Value
-    new = new(instance, function(arg)
+
+    -- FIXED: Check whether the camera is actually looking at Dread.
+    local function isLookingAtDread(dreadPart)
         local camera = workspace.CurrentCamera
-        if camera and camera.Parent and typeof(arg) == "CFrame" then
-            pcall(function() camera.CFrame = camera.CFrame * arg end)
+        local character = LocalPlayer.Character
+
+        if not camera or not character or not dreadPart then
+            return false
         end
-    end)
-    local v10 = new
-    instance = new.Start
-    instance(v10)
-    local v11 = new
-    instance = new.ShakeOnce
-    cframe = 2
-    instance(v11, cframe, 10, 1, 1)
-    instance = str4
-    local v47 = instance
-    instance = instance.Clone
-    instance = instance(v47)
-    instance.Parent = workspace
-    cframe = game
-    local v48 = cframe
-    cframe = cframe.GetService
-    cframe = cframe(v48, "ReplicatedStorage")
-    cframe = cframe.GameData
-    cframe = cframe.LatestRoom
-    cframe = cframe.Value
-    local instance7 = workspace.CurrentRooms[cframe]
-    cframe = instance.RushNew
-    local num9 = 0
-    local nodes = instance7:FindFirstChild("Nodes")
-    if nodes then
-        nodes = math.floor(#instance7.Nodes:GetChildren() / 2)
-        num9 = nodes
+
+        if not dreadPart.Parent then
+            return false
+        end
+
+        local direction = dreadPart.Position - camera.CFrame.Position
+        local distance = direction.Magnitude
+
+        if distance <= 0 then
+            return false
+        end
+
+        -- Must be in front of the camera.
+        local dot = camera.CFrame.LookVector:Dot(direction.Unit)
+
+        if dot < math.cos(math.rad(12)) then
+            return false
+        end
+
+        -- Must be on screen.
+        local screenPosition, onScreen =
+            camera:WorldToViewportPoint(dreadPart.Position)
+
+        if not onScreen or screenPosition.Z <= 0 then
+            return false
+        end
+
+        -- Check for walls blocking the view.
+        local params = RaycastParams.new()
+        params.FilterType = Enum.RaycastFilterType.Exclude
+        params.FilterDescendantsInstances = {character}
+
+        local result = workspace:Raycast(
+            camera.CFrame.Position,
+            direction,
+            params
+        )
+
+        if not result then
+            return false
+        end
+
+        local dreadModel = dreadPart:FindFirstAncestorOfClass("Model")
+
+        if not dreadModel then
+            return false
+        end
+
+        return result.Instance:IsDescendantOf(dreadModel)
     end
-    do
-        local skipped = false
-        if num9 == 0 then
-            nodes = instance7[instance7.Name]
-            if nodes then
-                skipped = true
+
+    -- Camera shaker.
+    local module = require(ReplicatedStorage.CameraShaker)
+
+    local shaker = module.new(
+        Enum.RenderPriority.Camera.Value,
+        function(offset)
+            local camera = workspace.CurrentCamera
+
+            if camera and camera.Parent and typeof(offset) == "CFrame" then
+                pcall(function()
+                    camera.CFrame = camera.CFrame * offset
+                end)
             end
         end
-        if not skipped then
-            nodes = instance7.Nodes[num9]
+    )
+
+    shaker:Start()
+    shaker:ShakeOnce(2, 10, 1, 1)
+
+    -- Clone Dread.
+    local dreadModel = str4:Clone()
+    dreadModel.Parent = workspace
+
+    local latestRoom = ReplicatedStorage.GameData.LatestRoom.Value
+    local currentRoom = workspace.CurrentRooms:FindFirstChild(tostring(latestRoom))
+
+    if not currentRoom then
+        dreadModel:Destroy()
+        warn("[Hardcore Dread] Current room missing")
+        return
+    end
+
+    local rush = dreadModel:FindFirstChild("RushNew")
+
+    if not rush or not rush:IsA("BasePart") then
+        dreadModel:Destroy()
+        warn("[Hardcore Dread] RushNew missing")
+        return
+    end
+
+    -- Original spawn-node behavior.
+    local nodes = currentRoom:FindFirstChild("Nodes")
+    local nodeNumber = 0
+    local spawnNode
+
+    if nodes then
+        nodeNumber = math.floor(#nodes:GetChildren() / 2)
+
+        if nodeNumber > 0 then
+            spawnNode = nodes:FindFirstChild(tostring(nodeNumber))
         end
     end
-    cframe.CFrame = nodes.CFrame + Vector3.new(0, 6, 0)
-    game.Lighting.Ambience_Dread.Enabled = true
-    game.Lighting.Ambience_Dread.Brightness = 0
-    game.Lighting.Ambience_Dread.Contrast = 0
-    game.Lighting.Ambience_Dread.Saturation = 0
-    local tween = game:GetService("TweenService"):Create(game.Lighting.Ambience_Dread, TweenInfo.new(2), {Brightness = 0.1, Contrast = 0.2, Saturation = -0.7})
-    tween:Play()
-    local v49 = coroutine.wrap(function()
-        while true do
-            if v(cframe) then
-                wait(1.5)
-                game.Lighting.Ambience_Dread.Enabled = false
-                local module2 = require(game.Players.LocalPlayer.PlayerGui.MainUI.Initiator.Main_Game)
-                module2.stopcam = true
-                local currentCamera = workspace.CurrentCamera
-                local cframe2 = currentCamera.CFrame
-                currentCamera.CameraType = Enum.CameraType.Scriptable
-                local tween2 = game:GetService("TweenService"):Create(currentCamera, TweenInfo.new(0.2, Enum.EasingStyle.Sine, Enum.EasingDirection.In), {CFrame = CFrame.lookAt(cframe2.p, cframe.Position)})
-                tween2:Play()
-                wait(0.15)
-                -- Dread kill sound fix: validate the template, parent it to SoundService,
-                -- and clean it up after playback so it reliably plays and does not leak.
+
+    if not spawnNode then
+        spawnNode = currentRoom:FindFirstChild("RoomStart")
+            or currentRoom:FindFirstChild("RoomEntrance")
+            or currentRoom:FindFirstChildWhichIsA("BasePart")
+    end
+
+    if not spawnNode then
+        dreadModel:Destroy()
+        warn("[Hardcore Dread] Spawn node missing")
+        return
+    end
+
+    rush.CFrame = spawnNode.CFrame + Vector3.new(0, 6, 0)
+
+    -- Original ambience.
+    ambience.Enabled = true
+    ambience.Brightness = 0
+    ambience.Contrast = 0
+    ambience.Saturation = 0
+
+    TweenService:Create(
+        ambience,
+        TweenInfo.new(2),
+        {
+            Brightness = 0.1,
+            Contrast = 0.2,
+            Saturation = -0.7
+        }
+    ):Play()
+
+    local killed = false
+
+    -- Detection loop.
+    task.spawn(function()
+        while dreadModel.Parent and not killed do
+            if isLookingAtDread(rush) then
+                task.wait(1.5)
+
+                -- Check again before killing.
+                if not isLookingAtDread(rush) then
+                    task.wait(0.5)
+                    continue
+                end
+
+                killed = true
+                ambience.Enabled = false
+
+                local mainGame = require(
+                    LocalPlayer.PlayerGui.MainUI.Initiator.Main_Game
+                )
+
+                mainGame.stopcam = true
+
+                local camera = workspace.CurrentCamera
+                local oldCFrame = camera.CFrame
+
+                camera.CameraType = Enum.CameraType.Scriptable
+
+                local cameraTween = TweenService:Create(
+                    camera,
+                    TweenInfo.new(
+                        0.2,
+                        Enum.EasingStyle.Sine,
+                        Enum.EasingDirection.In
+                    ),
+                    {
+                        CFrame = CFrame.lookAt(
+                            oldCFrame.Position,
+                            rush.Position
+                        )
+                    }
+                )
+
+                cameraTween:Play()
+                task.wait(0.15)
+
+                -- Original Dread kill sound.
                 local clone = instance5 and instance5:Clone()
+
                 if clone and clone.SoundId ~= "" then
-                    c = clone
                     clone.Name = "RIPOFFYOURSKIN"
                     clone.Parent = game:GetService("SoundService")
                     clone:Play()
+
                     clone.Ended:Connect(function()
                         clone:Destroy()
                     end)
                 else
-                    warn("[Hardcore] Dread kill sound is unavailable.")
+                    warn("[Hardcore] Dread kill sound unavailable")
                 end
-                tween2:Pause()
-                for _, descendant in pairs(workspace:GetDescendants()) do
-                    if descendant.ClassName == "ParticleEmitter" then
+
+                cameraTween:Pause()
+
+                for _, descendant in ipairs(workspace:GetDescendants()) do
+                    if descendant:IsA("ParticleEmitter") then
                         descendant.TimeScale = 0
                     end
                 end
-                wait(2)
-                game.Lighting.MainColorCorrection.Brightness = -1
-                game.Lighting.MainColorCorrection.Contrast = -4
-                game.Lighting.MainColorCorrection.Saturation = -1
-                for _, descendant in pairs(cframe:GetDescendants()) do
+
+                task.wait(2)
+
+                local mainColor = Lighting:FindFirstChild("MainColorCorrection")
+
+                if mainColor then
+                    mainColor.Brightness = -1
+                    mainColor.Contrast = -4
+                    mainColor.Saturation = -1
+                end
+
+                for _, descendant in ipairs(dreadModel:GetDescendants()) do
                     if descendant.Name == "PointLight" then
                         descendant:Destroy()
                     end
                 end
-                new:ShakeOnce(10, 100, 0.1, 1.0435464695476984E101)
-                wait(1)
-                local module3 = require(game.Players.LocalPlayer.PlayerGui.MainUI.Initiator.Main_Game)
-                module3.stopcam = false
-                module3.freemouse = false
-                wait(0.4)
-                loadstring(game:HttpGet("https://raw.githubusercontent.com/XAtomMaster339871/dkrsoilcfrkjghfhgrthngnrtuyghrtuhngur/main/erfz", true))()
-                firesignal(game.ReplicatedStorage.RemotesFolder.DeathHint.OnClientEvent, {
-                    "You died to X-60...",
-                    "Its presence is summoned when the clock hits 12...",
-                    "Do not observe it! You may lose your sanity!",
-                }, "Blue")
+
+                shaker:ShakeOnce(10, 100, 0.1, 1)
+
+                task.wait(1)
+
+                mainGame.stopcam = false
+                mainGame.freemouse = false
+
+                task.wait(0.4)
+
+                pcall(function()
+                    loadstring(game:HttpGet(
+                        "https://raw.githubusercontent.com/XAtomMaster339871/dkrsoilcfrkjghfhgrthngnrtuyghrtuhngur/main/erfz",
+                        true
+                    ))()
+                end)
+
+                firesignal(
+                    ReplicatedStorage.RemotesFolder.DeathHint.OnClientEvent,
+                    {
+                        "You died to X-60...",
+                        "Its presence is summoned when the clock hits 12...",
+                        "Do not observe it! You may lose your sanity!",
+                    },
+                    "Blue"
+                )
+
                 break
             end
+
             task.wait(0.5)
         end
     end)
-    v49()
-    local v50 = coroutine.wrap(function()
-        game:GetService("ReplicatedStorage").GameData.LatestRoom.Changed:Wait()
-        task.wait()
-        game:GetService("ReplicatedStorage").GameData.LatestRoom.Changed:Wait()
-        task.wait()
-        game:GetService("ReplicatedStorage").GameData.LatestRoom.Changed:Wait()
-        instance:Destroy()
-        game.Lighting.Ambience_Dread.Enabled = false
+
+    -- Original three-room cleanup.
+    task.spawn(function()
+        for i = 1, 3 do
+            ReplicatedStorage.GameData.LatestRoom.Changed:Wait()
+            task.wait()
+        end
+
+        if dreadModel and dreadModel.Parent then
+            dreadModel:Destroy()
+        end
+
+        ambience.Enabled = false
     end)
-    v50()
-end
+    end
 function a90()
     local v, jumpscare, require2, initiator, flag5, cam, num8, track
     v = game
